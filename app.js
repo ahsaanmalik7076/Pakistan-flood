@@ -309,9 +309,9 @@
     $('yearButtons').innerHTML = rows.map(y => {
       const active = f.year === y.year ? 'active' : '';
       const nodata = (!y.has_event_data && !y.value) ? 'no-data' : '';
-      const label = (y.has_event_data || y.value) ? fmtMetric(y.value, f.metric) : '�';
+      const label = (y.has_event_data || y.value) ? fmtMetric(y.value, f.metric) : '—';
       const w = (Math.abs(y.value) / max) * 100;
-      return `<button class="year-btn ${active} ${nodata}" data-year="${y.year}" title="${y.year}: ${fmtMetric(y.value,f.metric)} � ${y.events} events">
+      return `<button class="year-btn ${active} ${nodata}" data-year="${y.year}" title="${y.year}: ${fmtMetric(y.value,f.metric)} · ${y.events} events">
         <span class="year-num">${y.year}</span>
         <span class="year-val">${label}</span>
         <span class="year-bar" style="width:${w}%"></span>
@@ -321,11 +321,11 @@
 
   function renderActiveFilters() {
     const f = STATE.filters;
-    const chips = [`${f.start_year}�${f.end_year}`, f.region === 'All' ? 'All regions' : f.region];
-    if (f.area_min > 0 || f.area_max < STATE.defaults.area_max) chips.push(`Area ${fmtNum(f.area_min)}�${fmtNum(f.area_max)} km�`);
+    const chips = [`${f.start_year}–${f.end_year}`, f.region === 'All' ? 'All regions' : f.region];
+    if (f.area_min > 0 || f.area_max < STATE.defaults.area_max) chips.push(`Area ${fmtNum(f.area_min)}–${fmtNum(f.area_max)} km²`);
     f.risk_levels.forEach(v => chips.push(`${v} risk`));
     f.seasons.forEach(v => chips.push(v));
-    if (f.search.trim()) chips.push(`�${f.search.trim()}�`);
+    if (f.search.trim()) chips.push(`“${f.search.trim()}”`);
     let html = '<span class="af-label">Active:</span>' + chips.map(c => `<span class="af-chip">${escapeHtml(c)}</span>`).join('');
     if (f.year != null) html += `<span class="af-chip highlight">Year ${f.year}</span>`;
     $('activeFilters').innerHTML = html;
@@ -348,7 +348,7 @@
     dir.innerHTML = items.map(r => `
       <button class="dir-item ${STATE.filters.region===r.region?'selected':''}" data-region-dir="${escapeHtml(r.region)}">
         <span class="dir-name">${r.region}</span>
-        <span class="dir-meta">${r.records} rec � ${fmtNum(r.area)} km�</span>
+        <span class="dir-meta">${r.records} rec · ${fmtNum(r.area)} km²</span>
       </button>`).join('');
     dir.querySelectorAll('[data-region-dir]').forEach(btn => {
       btn.onclick = () => {
@@ -412,12 +412,12 @@
     const meanV = mean(vals);
     plot('chartHist', [{
       type:'histogram', x: clipped, nbinsx: 22, marker:{color:'#1b6ca8', line:{color:'#fff', width:0.6}},
-      hovertemplate:'Area: %{x:,.0f} km�<br>Records: %{y}<extra></extra>', name:'Records'
+      hovertemplate:'Area: %{x:,.0f} km²<br>Records: %{y}<extra></extra>', name:'Records'
     }], {
-      xaxis:{title:'Flooded area (km�, 97th-percentile view)', gridcolor:'#eef2f7'},
+      xaxis:{title:'Flooded area (km², 97th-percentile view)', gridcolor:'#eef2f7'},
       yaxis:{title:'Number of records', gridcolor:'#eef2f7'},
       shapes:[{type:'line', x0:Math.min(meanV,p97), x1:Math.min(meanV,p97), y0:0, y1:1, yref:'paper', line:{color:'#e85d4a', width:2, dash:'dash'}}],
-      annotations:[{x:Math.min(meanV,p97), y:1, yref:'paper', text:`Mean: ${Math.round(meanV).toLocaleString()} km�`, showarrow:false, yanchor:'bottom', font:{color:'#e85d4a',size:10}}]
+      annotations:[{x:Math.min(meanV,p97), y:1, yref:'paper', text:`Mean: ${Math.round(meanV).toLocaleString()} km²`, showarrow:false, yanchor:'bottom', font:{color:'#e85d4a',size:10}}]
     });
   }
 
@@ -461,10 +461,10 @@
     plot('chartBar', [{
       type:'bar', orientation:'h', x: rows.map(r=>r.area), y: rows.map(r=>r.region),
       marker:{color:colors}, text: rows.map(r=>Math.round(r.area).toLocaleString()),
-      textposition:'outside', cliponaxis:false, hovertemplate:'%{y}: %{x:,.0f} km�<extra></extra>'
+      textposition:'outside', cliponaxis:false, hovertemplate:'%{y}: %{x:,.0f} km²<extra></extra>'
     }], {
       margin:{l:130,r:60,t:10,b:45},
-      xaxis:{title:'Cumulative flooded area (km�)', gridcolor:'#eef2f7'},
+      xaxis:{title:'Cumulative flooded area (km²)', gridcolor:'#eef2f7'},
       yaxis:{title:'', automargin:true}
     });
   }
@@ -478,12 +478,12 @@
         type:'scatter', mode:'markers', name:level,
         x: s.map(r=>r.flooded_area_km2), y: s.map(r=>r.flooded_population),
         marker:{ size: s.map(r=>8 + (Number(r.duration_days)||0)*0.9), color:RISK_COLORS[level], opacity:0.72, line:{color:'#fff', width:0.7} },
-        text: s.map(r=>`${r.region} � ${r.year} � ${r.duration_days} days`),
-        hovertemplate:'%{text}<br>Area: %{x:,.0f} km�<br>Exposed: %{y:,.0f}<extra>'+level+'</extra>'
+        text: s.map(r=>`${r.region} · ${r.year} · ${r.duration_days} days`),
+        hovertemplate:'%{text}<br>Area: %{x:,.0f} km²<br>Exposed: %{y:,.0f}<extra>'+level+'</extra>'
       };
     }).filter(t=>t.x.length);
     plot('chartScatter', traces, {
-      xaxis:{title:'Flooded area (km�)', gridcolor:'#eef2f7'},
+      xaxis:{title:'Flooded area (km²)', gridcolor:'#eef2f7'},
       yaxis:{title:'People exposed', gridcolor:'#eef2f7'},
       legend:{orientation:'h', y:-0.2}
     });
@@ -510,7 +510,7 @@
   function renderHeatmap(filtered) {
     if (!filtered.length) return emptyPlot('chartHeat');
     const cols = ['flooded_area_km2','flooded_population','flood_intensity_pct','exposure_rate_pct','risk_score','duration_days','year','dfo_fatalities','economic_loss_usd_B_year'];
-    const labels = ['Area (km�)','Exposed pop.','Intensity %','Exposure %','Risk score','Duration (days)','Year','DFO fatalities','Econ. loss ($B)'];
+    const labels = ['Area (km²)','Exposed pop.','Intensity %','Exposure %','Risk score','Duration (days)','Year','DFO fatalities','Econ. loss ($B)'];
     const matrix = cols.map(c => filtered.map(r => Number(r[c])));
     // correlation
     const corr = matrix.map((rowA, i) => matrix.map((rowB, j) => pearson(rowA, rowB)));
@@ -545,7 +545,7 @@
        text: rows.map(r=>r.year===2022?'2022':''), textposition:'top center',
        marker:{ size: fatalities.map(f=>10 + (f/maxFat)*38), color: rows.map(r=>Number(r.official_severity_year)||1),
          colorscale:[[0,'#fde68a'],[0.5,'#f59e0b'],[1,'#b91c1c']], cmin:1, cmax:5,
-         showscale:true, colorbar:{title:'Severity (1�5)', thickness:12},
+         showscale:true, colorbar:{title:'Severity (1–5)', thickness:12},
          line:{color:'#0f2c4c', width:0.8}, opacity:0.85 },
        hovertemplate:'%{x}<br>Loss: $%{y:.2f}B<br>Fatalities: %{marker.size:.0f} (scaled)<extra></extra>'}
     ], {
