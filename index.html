@@ -1,0 +1,182 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pakistan Floods 2000–2026 | Interactive EDA Dashboard</title>
+  <meta name="description" content="Interactive dashboard of floods in Pakistan (2000–present): region-wise occurrence, risk, exposure and damage." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js" charset="utf-8"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="hero">
+    <svg class="hero-wave" viewBox="0 0 1440 120" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0,64 C240,120 480,8 720,56 C960,104 1200,24 1440,72 L1440,120 L0,120 Z" fill="rgba(255,255,255,0.09)"></path>
+      <path d="M0,88 C260,36 520,124 780,76 C1040,28 1240,110 1440,64 L1440,120 L0,120 Z" fill="rgba(255,255,255,0.06)"></path>
+    </svg>
+    <div class="hero-inner">
+      <div class="hero-eyebrow"><span class="dot"></span> OPEN DATA · EXPLORATORY DATA ANALYSIS DASHBOARD</div>
+      <h1>Pakistan Floods <span>2000–2026</span></h1>
+      <p class="hero-lead">Where floods struck, how much land they covered, how many people were exposed, and what the damage cost — across every region, filterable year by year.</p>
+      <div class="hero-badges">
+        <span>🌊 5 open data sources</span>
+        <span>📊 12 interactive charts</span>
+        <span>🎛️ 6 linked filters</span>
+        <span>📍 Province + 2022 district view</span>
+      </div>
+      <a class="hero-cta" href="#explore">Explore the dashboard ↓</a>
+    </div>
+  </header>
+
+  <div class="layout" id="explore">
+    <button class="mobile-filter-toggle" id="mobileFilterToggle">☰ Show filters</button>
+
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-head">
+        <h2>☰ Filters</h2>
+        <button class="reset-btn" id="resetBtn">↺ Reset</button>
+      </div>
+      <p class="sidebar-note">Every filter updates all charts together.</p>
+
+      <div class="filter-group">
+        <label>Date / Year range</label>
+        <div class="year-range">
+          <select id="startYear"></select>
+          <span>to</span>
+          <select id="endYear"></select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label for="regionSelect">Region (category)</label>
+        <div class="select-wrap">
+          <select id="regionSelect"></select>
+        </div>
+      </div>
+
+      <div class="filter-group">
+        <label>Flooded area range (km²)</label>
+        <div class="slider-values"><span id="areaMinLabel">0</span><span id="areaMaxLabel">0 km²</span></div>
+        <input type="range" id="areaMin" min="0" step="50" />
+        <input type="range" id="areaMax" min="0" step="50" />
+      </div>
+
+      <div class="filter-group">
+        <label>Risk level (multi-select)</label>
+        <div class="chip-row" id="riskChips"></div>
+      </div>
+      <div class="filter-group">
+        <label>Season (multi-select)</label>
+        <div class="chip-row" id="seasonChips"></div>
+      </div>
+
+      <div class="filter-group">
+        <label for="searchBox">Search records</label>
+        <div class="search-wrap">
+          <span class="search-icon">⌕</span>
+          <input id="searchBox" type="text" placeholder="Region, event, cause, year…" />
+        </div>
+      </div>
+
+      <div class="region-directory">
+        <div class="dir-title">📍 Region directory</div>
+        <div class="search-wrap compact">
+          <span class="search-icon">⌕</span>
+          <input id="regionSearch" type="text" placeholder="Type a region name…" />
+        </div>
+        <div class="dir-list" id="regionDir"></div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section class="kpi-grid" id="kpiGrid"></section>
+
+      <section class="drilldown" id="drilldown">
+        <div class="drill-header">
+          <div>
+            <h2>▦ Explore by Volume / Metric</h2>
+            <p>Pick a volume type, then click a year below to drill down. All charts follow your choice.</p>
+          </div>
+          <span class="record-pill" id="recordPill">0 records in view</span>
+        </div>
+        <div class="metric-buttons" id="metricButtons"></div>
+        <div class="year-panel">
+          <div class="year-panel-head">
+            <span><strong id="activeMetricLabel">Flood Area (km²)</strong> by year — click a year to focus</span>
+            <button class="clear-year" id="clearYearBtn" style="display:none">✕ Clear year</button>
+          </div>
+          <div class="year-buttons" id="yearButtons"></div>
+        </div>
+      </section>
+
+      <div class="active-filters" id="activeFilters"></div>
+
+      <section class="chart-section">
+        <div class="section-head">
+          <div class="section-title"><span class="sec-icon">🌊</span><h2>Flood Footprint & Trends</h2></div>
+          <p>Where the water spread, how much land it covered, and how exposure moved over time.</p>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Pie Chart</div><p class="chart-caption">Which regions account for the largest share of recorded flood events.</p></div></div><div class="chart-plot" id="chartPie"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Histogram</div><p class="chart-caption">How flood extent is distributed across event-region records.</p></div></div><div class="chart-plot" id="chartHist"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Line Chart</div><p class="chart-caption">Year-by-year trend in people exposed to flooding.</p></div></div><div class="chart-plot" id="chartLine"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Bar Chart</div><p class="chart-caption">Cumulative satellite-measured flooded area by region.</p></div></div><div class="chart-plot" id="chartBar"></div></article>
+        </div>
+      </section>
+
+      <section class="chart-section">
+        <div class="section-head">
+          <div class="section-title"><span class="sec-icon">📈</span><h2>Risk, Spread & Relationships</h2></div>
+          <p>How flood extent, exposed people, intensity and official damage relate to each other.</p>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Scatter / Bubble Plot</div><p class="chart-caption">Relationship between flood extent, exposed population and event duration.</p></div></div><div class="chart-plot" id="chartScatter"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Box Plot</div><p class="chart-caption">Median, spread and outlier flood intensity in each region.</p></div></div><div class="chart-plot" id="chartBox"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Heatmap</div><p class="chart-caption">Correlation matrix across flood, exposure and damage indicators.</p></div></div><div class="chart-plot" id="chartHeat"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Bubble Chart (Bonus)</div><p class="chart-caption">Official economic loss, severity and reported fatalities by year.</p></div></div><div class="chart-plot" id="chartBubble"></div></article>
+        </div>
+      </section>
+
+      <section class="chart-section">
+        <div class="section-head">
+          <div class="section-title"><span class="sec-icon">📉</span><h2>Patterns & Distributions</h2></div>
+          <p>Cumulative exposure, seasonal frequency, and the shape of regional risk distributions.</p>
+        </div>
+        <div class="chart-grid">
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Area Chart</div><p class="chart-caption">Cumulative exposed population stacked by region over time.</p></div></div><div class="chart-plot" id="chartArea"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Count Plot</div><p class="chart-caption">Event frequency by season and risk band.</p></div></div><div class="chart-plot" id="chartCount"></div></article>
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">Violin Plot</div><p class="chart-caption">Probability density of population exposure rate by region.</p></div></div><div class="chart-plot" id="chartViolin"></div></article>
+        </div>
+      </section>
+
+      <section class="chart-section">
+        <div class="section-head">
+          <div class="section-title"><span class="sec-icon">📍</span><h2>2022 District Spotlight</h2></div>
+          <p>Hybrid district-level view of the 2022 mega-flood across 160 districts (Aug–Sep windows).</p>
+        </div>
+        <div class="chart-grid single">
+          <article class="chart-card"><div class="chart-card-head"><div><div class="chart-type">District Spotlight (2022)</div><p class="chart-caption">Top districts by peak exposed population across four Aug–Sep 2022 windows.</p></div></div><div class="chart-plot" id="chartDistrict"></div></article>
+        </div>
+        <div class="district-table-wrap">
+          <table class="district-table">
+            <thead><tr><th>District</th><th>Province</th><th>Flood extent (4w, km²)</th><th>Peak exposed</th><th>Peak exposed share</th><th>Risk</th></tr></thead>
+            <tbody id="districtTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <div class="footer-head">ℹ Data sources, licences & coverage</div>
+        <div class="source-grid" id="sourceGrid"></div>
+        <p class="coverage-note"><strong>Coverage note:</strong> Event-level province records cover 2001–2024 (MODIS begins Feb 2000); national official damage figures cover 2010–2025 and DFO event impacts cover 2001–2023. Years 2025–2026 are shown as national-damage context only — no open event-level 2026 catalogue exists yet, so no flood events were invented for those years. Year-level columns (economic loss, DFO fatalities, displaced) are national context and are never summed across event rows.</p>
+        <p class="footer-sign">Exploratory Data Analysis Dashboard · Python (Pandas, NumPy, Matplotlib, Seaborn) + static GitHub Pages view (Plotly.js)</p>
+      </footer>
+    </main>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
